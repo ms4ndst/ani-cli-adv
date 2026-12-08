@@ -14,6 +14,7 @@ A CLI to browse and watch anime (alone AND with friends). This tool scrapes <a h
 - [Fixing errors](#fixing-errors)
 - [Install](#install)
   - [Windows](#windows)
+  - [Android (Termux)](#android-termux)
   - [Linux / macOS / BSD (from source)](#installing-from-source-linux--macos--bsd)
 - [Uninstall](#uninstall)
 - [Dependencies](#dependencies)
@@ -117,6 +118,54 @@ If you have a problem, first update with `ani-cli-adv -U`. Then check the list b
 - **"No such file or directory" / WSL errors when launching from PowerShell or cmd** — WSL's `bash.exe` is being picked up instead of Git's. Run `ani-cli-adv` from a **Git Bash** tab. If you must launch from PowerShell, invoke it explicitly: `& "C:\Program Files\Git\bin\bash.exe" -lc "ani-cli-adv"`.
 - **Old curl** — curl `7.83.1` is known broken; `7.86.0`+ works. Git for Windows ships a recent curl, so this only bites if an older one is earlier on PATH. Run `which curl` in Git Bash to confirm.
 - **mpv config location** — If you installed mpv via Scoop, mpv reads its config from `%USERPROFILE%\scoop\apps\mpv\current\portable_config`. See the [mpv portable_config docs](https://mpv.io/manual/stable/).
+
+### Android (Termux)
+
+ani-cli-adv runs inside [Termux](https://termux.dev); playback happens in the **mpv** Android app (or VLC, see below). All steps below are automated by `install-android.sh` except the one-time mpv config.
+
+#### 1. Install Termux
+
+Install Termux from [F-Droid](https://f-droid.org/en/packages/com.termux/) — the Play Store build is outdated and its `pkg` is broken.
+
+#### 2. Install ani-cli-adv
+
+In Termux:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ms4ndst/ani-cli-adv/master/install-android.sh | sh
+```
+
+The script installs all dependencies (`curl`, `fzf`, `ffmpeg`, `yt-dlp`, `termux-am`, `patch`), asks for storage access (approve the dialog), and puts `ani-cli-adv` on your PATH. It also supports a branch override (`ANI_CLI_ADV_BRANCH=dev`) and local installs (`sh install-android.sh /path/to/ani-cli-adv`).
+
+#### 3. Install a player app
+
+Install the **mpv** app (`is.xyz.mpv`) from Google Play or F-Droid. Alternatively use VLC with `ani-cli-adv -v` — but VLC on Android cannot send the referrer some streams require, so mpv is recommended.
+
+#### 4. One-time mpv config (required)
+
+Some streams need a referrer, and the mpv app cannot take one from an intent — it must read it from a config file that ani-cli-adv writes:
+
+- Open mpv > Settings > Advanced > **Edit mpv.conf** and add this line:
+
+```txt
+include="/storage/emulated/0/mpv/mpv.config.mp4"
+```
+
+- Make sure both **mpv** and **Termux** have storage ("Photos and videos" on newer Android) permission. In mpv, the permission prompt appears when you use the "file picker (legacy)" option.
+
+#### 5. Run it
+
+```sh
+ani-cli-adv
+```
+
+To update later, run `ani-cli-adv -U`.
+
+#### Android: Known Problems
+
+- **`am`-related errors on Android 14+** — the `am` command needs the `termux-am` package; the installer installs it, but if you installed manually run `pkg install termux-am`.
+- **Stream plays without video or fails to load in VLC** — VLC cannot send the referrer; use mpv with the config above.
+- **Downloads** — with `-d`, files land in the current Termux directory; set `ANI_CLI_DOWNLOAD_DIR` (and optionally `ANI_CLI_TMP_DIR`) to write elsewhere, e.g. `ANI_CLI_DOWNLOAD_DIR=/storage/emulated/0/Download`.
 
 ### Installing from source (Linux / macOS / BSD)
 
@@ -327,6 +376,12 @@ rm ~/bin/ani-cli-adv
 rm -rf ~/.ani-cli-adv
 # Optional: remove the PATH line we added in step 3
 sed -i '/export PATH="\$HOME\/bin:\$PATH"/d' ~/.bashrc
+```
+
+- Android (Termux):
+```sh
+rm $PREFIX/bin/ani-cli-adv
+pkg uninstall fzf ffmpeg yt-dlp termux-am   # optional: remove dependencies
 ```
 
 ## Dependencies
