@@ -2,19 +2,23 @@
 # ani-cli-adv installer for Android (Termux)
 #
 # Usage:
-#   sh install-android.sh                    install from GitHub (master branch)
-#   ANI_CLI_ADV_BRANCH=dev sh install-android.sh    install from another branch
+#   sh install-android.sh                    full install (deps + mpv app + script)
+#   ANI_CLI_ADV_MPV=0 sh install-android.sh  skip the mpv app install
+#   ANI_CLI_ADV_BRANCH=dev sh install-android.sh    install script from another branch
 #   sh install-android.sh /path/to/ani-cli-adv       install a local file instead
 #
 # One-liner (downloads and runs this script):
 #   curl -fsSL https://raw.githubusercontent.com/ms4ndst/ani-cli-adv/master/install-android.sh | sh
 #
-# After the script finishes, complete the one-time mpv setup printed at the end.
+# Two steps stay manual (by Android design, see the end of the script):
+#   - confirming the mpv APK install (one tap in the system installer)
+#   - adding the include line to mpv's config (mpv > Settings > Advanced > Edit mpv.conf)
 
 set -e
 
 repo="ms4ndst/ani-cli-adv"
 branch="${ANI_CLI_ADV_BRANCH:-master}"
+install_mpv="${ANI_CLI_ADV_MPV:-1}"
 
 if [ -z "$TERMUX_VERSION" ]; then
     echo "error: this installer must be run inside Termux (TERMUX_VERSION is not set)"
@@ -33,8 +37,31 @@ echo "==> Requesting shared-storage access (approve the dialog if it appears)"
 termux-setup-storage || true
 if [ ! -d "$HOME/storage/shared" ]; then
     echo "warning: storage access was not granted."
-    echo "warning: without it, downloads to shared storage and the mpv referrer"
-    echo "warning: config will not work. Run 'termux-setup-storage' later to retry."
+    echo "warning: without it, downloads to shared storage, the mpv app install"
+    echo "warning: and the mpv referrer config will not work."
+    echo "warning: Run 'termux-setup-storage' later to retry."
+    [ "$install_mpv" = 1 ] && install_mpv=0
+fi
+
+# the system package installer can only read files from shared storage
+downloads_dir="$HOME/storage/downloads"
+[ -d "$downloads_dir" ] || downloads_dir="$HOME/storage/shared/Download"
+
+if [ "$install_mpv" = 1 ] && [ -d "$downloads_dir" ]; then
+    echo "==> Downloading the mpv app (~34 MB, arm64)"
+    mpv_url="$(curl -fsSL https://api.github.com/repos/mpv-android/mpv-android/releases/latest |
+        grep -oE 'https://[^"]*app-default-arm64-v8a-release\.apk' | head -n 1)"
+    if [ -z "$mpv_url" ]; then
+        echo "warning: could not resolve the mpv release URL - skipping mpv install."
+        echo "warning: Install the mpv app from Google Play or F-Droid instead."
+    else
+        mpv_apk="$downloads_dir/mpv-release.apk"
+        curl -fsSL -o "$mpv_apk" "$mpv_url"
+        echo "==> Launching the system installer - tap 'Install' (allows installs from"
+        echo "==> Termux if Android asks, then confirm)"
+        termux-open --content-type application/vnd.android.package-archive "$mpv_apk"
+        echo "==> mpv APK saved at: $mpv_apk"
+    fi
 fi
 
 if [ -n "$1" ]; then
@@ -50,14 +77,17 @@ echo "==> Installed: $("$bin" -V)"
 
 cat <<'EOF'
 
-==> One-time player setup (manual, mpv only):
-    1. Install the mpv app from Google Play or F-Droid (package: is.xyz.mpv).
-       Alternatively use VLC with 'ani-cli-adv -v' - but VLC cannot send the
-       referrer some streams require, so mpv is recommended.
-    2. Open mpv > Settings > Advanced > Edit mpv.conf and add this line:
+==> One-time player setup (manual):
+    1. Open mpv > Settings > Advanced > Edit mpv.conf and add this line
+       (the quotes are required - mpv silently ignores the setting without them):
+
            include="/storage/emulated/0/mpv/mpv.config.mp4"
-    3. Give both mpv and Termux storage ("Photos and videos") permission.
+
+    2. Give both mpv and Termux storage ("Photos and videos") permission.
        In mpv, the prompt appears when using the "file picker (legacy)" option.
+
+    3. This cannot be automated from Termux: the config file lives in mpv's
+       private app sandbox, which Android does not let other apps write.
 
 ==> Done. Start it with: ani-cli-adv
 EOF

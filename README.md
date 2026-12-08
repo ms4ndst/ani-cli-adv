@@ -135,17 +135,19 @@ In Termux:
 curl -fsSL https://raw.githubusercontent.com/ms4ndst/ani-cli-adv/master/install-android.sh | sh
 ```
 
-The script installs all dependencies (`curl`, `fzf`, `ffmpeg`, `yt-dlp`, `termux-am`, `patch`), asks for storage access (approve the dialog), and puts `ani-cli-adv` on your PATH. It also supports a branch override (`ANI_CLI_ADV_BRANCH=dev`) and local installs (`sh install-android.sh /path/to/ani-cli-adv`).
+The script installs all Termux dependencies (`curl`, `fzf`, `ffmpeg`, `yt-dlp`, `termux-am`, `patch`), asks for storage access (approve the dialog), downloads the **mpv** APK (~34 MB, arm64) from its official GitHub releases and opens the Android system installer — tap *Install* there (if Android asks, allow installing unknown apps from Termux). Finally it puts `ani-cli-adv` on your PATH.
 
-#### 3. Install a player app
+Options: `ANI_CLI_ADV_MPV=0` skips the mpv app (e.g. you already have it), `ANI_CLI_ADV_BRANCH=dev` installs the script from another branch, and `sh install-android.sh /path/to/ani-cli-adv` installs a local file.
 
-Install the **mpv** app (`is.xyz.mpv`) from Google Play or F-Droid. Alternatively use VLC with `ani-cli-adv -v` — but VLC on Android cannot send the referrer some streams require, so mpv is recommended.
+#### 3. Install a player app (if you skipped it)
+
+The installer handles this: it installs the **mpv** app (`is.xyz.mpv`). If you prefer VLC, run `ani-cli-adv -v` — but VLC on Android cannot send the referrer some streams require, so mpv is recommended.
 
 #### 4. One-time mpv config (required)
 
 Some streams need a referrer, and the mpv app cannot take one from an intent — it must read it from a config file that ani-cli-adv writes:
 
-- Open mpv > Settings > Advanced > **Edit mpv.conf** and add this line:
+- Open mpv > Settings > Advanced > **Edit mpv.conf** and add this line (**the quotes are required** — mpv silently ignores the setting without them, which shows up as streams failing with HTTP 403):
 
 ```txt
 include="/storage/emulated/0/mpv/mpv.config.mp4"
@@ -163,6 +165,7 @@ To update later, run `ani-cli-adv -U`.
 
 #### Android: Known Problems
 
+- **Streams fail with HTTP 403 / nothing plays** — the `include=` line is missing from mpv's config, or it was added without quotes. See step 4 above.
 - **`am`-related errors on Android 14+** — the `am` command needs the `termux-am` package; the installer installs it, but if you installed manually run `pkg install termux-am`.
 - **Stream plays without video or fails to load in VLC** — VLC cannot send the referrer; use mpv with the config above.
 - **Downloads** — with `-d`, files land in the current Termux directory; set `ANI_CLI_DOWNLOAD_DIR` (and optionally `ANI_CLI_TMP_DIR`) to write elsewhere, e.g. `ANI_CLI_DOWNLOAD_DIR=/storage/emulated/0/Download`.
