@@ -26,7 +26,9 @@ A CLI to browse and watch anime (alone AND with friends). This tool scrapes <a h
 
 ## Version
 
-Current version: `4.10.5-adv2` (based on upstream `ani-cli` 4.10.4).
+Current version: `1.0.0`.
+
+This fork uses its own semver numbering, independent of upstream's version scheme. It is based on upstream `ani-cli` v5.1.5 with the v5.1.6-v5.1.8 fixes ported (separate HLS audio tracks, `dep_ch`/`deobfuscate` speedups, `ANI_CLI_TMP_DIR`); upstream's v5.2 provider switch to Miruro is intentionally not adopted - this fork stays on the hianime provider.
 
 ### Added / changed in this fork
 
@@ -35,7 +37,7 @@ Current version: `4.10.5-adv2` (based on upstream `ani-cli` 4.10.4).
 - Startup menu: when launched interactively with no query, show a menu with `Last played`, `Favorites`, and `Search`.
 - Remove from last played: remove individual series from the last played list via the in-player menu option `remove_from_last_played`.
 - CLI name: install and use this fork as `ani-cli-adv` (binary and manpage), keeping credits pointing to the upstream `ani-cli` project.
-- API restored: ported the upstream switch to POST/JSON GraphQL calls plus AES-256-CTR `tobeparsed` decryption, so search, episode listing, and source resolution work again against the current AllAnime API.
+- Android support: `install-android.sh` automates the Termux setup, including downloading and installing the mpv app and wiring up the referrer config bridge.
 - Windows usage: simplified docs and guidance for running via Git Bash.
 - README cleanup: removed most distro-specific packaging details, normalized install snippets across platforms, and documented the new features of this fork.
 
