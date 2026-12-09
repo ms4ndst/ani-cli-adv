@@ -16,6 +16,18 @@
 
 set -e
 
+# Pipe safety: when run as "curl ... | sh", stdin is the script itself and
+# cannot be rewound. Any command that reads stdin (pkg/apt during update)
+# would consume unread script bytes and break parsing mid-file
+# (e.g. dash's: syntax error: "fi" unexpected). Buffer the whole script
+# into a temp file and re-exec from there.
+if [ -p /dev/stdin ] && [ -z "$ANI_CLI_ADV_INSTALLER_BUF" ]; then
+    _tmp="$(mktemp)"
+    cat > "$_tmp"
+    ANI_CLI_ADV_INSTALLER_BUF=1 exec sh "$_tmp" "$@"
+fi
+[ -n "${ANI_CLI_ADV_INSTALLER_BUF:-}" ] && [ "${ANI_CLI_ADV_INSTALLER_BUF}" != 1 ] && trap 'rm -f "${ANI_CLI_ADV_INSTALLER_BUF}"' EXIT
+
 repo="ms4ndst/ani-cli-adv"
 branch="${ANI_CLI_ADV_BRANCH:-master}"
 install_mpv="${ANI_CLI_ADV_MPV:-1}"
