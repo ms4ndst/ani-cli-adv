@@ -167,6 +167,7 @@ To update later, run `ani-cli-adv -U`.
 
 #### Android: Known Problems
 
+- **The mpv installer dialog shows an error ("App not installed")** — mpv is already installed from another source (Play Store, F-Droid). The APK this script offers is the upstream GitHub build, and Android refuses to update an app with a differently-signed APK. Tap *Cancel* and keep your existing mpv; it works with ani-cli-adv unchanged.
 - **Streams fail with HTTP 403 / nothing plays** — the `include=` line is missing from mpv's config, or it was added without quotes. See step 4 above.
 - **`am`-related errors on Android 14+** — the `am` command needs the `termux-am` package; the installer installs it, but if you installed manually run `pkg install termux-am`.
 - **Stream plays without video or fails to load in VLC** — VLC cannot send the referrer; use mpv with the config above.

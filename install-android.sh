@@ -71,6 +71,9 @@ if [ "$install_mpv" = 1 ] && [ -d "$downloads_dir" ]; then
         curl -fsSL -o "$mpv_apk" "$mpv_url"
         echo "==> Launching the system installer - tap 'Install' (allows installs from"
         echo "==> Termux if Android asks, then confirm)"
+        echo "==> If mpv is already installed (Play Store, F-Droid), tap Cancel instead:"
+        echo "==> Android refuses to replace a differently-signed install, and your"
+        echo "==> existing mpv works with ani-cli-adv as-is."
         termux-open --content-type application/vnd.android.package-archive "$mpv_apk"
         echo "==> mpv APK saved at: $mpv_apk"
     fi
